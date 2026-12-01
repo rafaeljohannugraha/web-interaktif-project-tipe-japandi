@@ -1,0 +1,33 @@
+const paths={
+ brand:'<path d="m3 18 9-13 9 13H3Z M7.4 18 5 21h16 M11.9 5l1.9 13 M4.9 15h14"/>',
+ cube:'<path d="m12 2.5 8.5 4.8v9.4L12 21.5l-8.5-4.8V7.3L12 2.5Z M3.5 7.3l8.5 5 8.5-5 M12 12.3v9.2"/>',
+ plan:'<path d="M3 3h18v18H3z M3 11h9V3 M12 11v3 M12 18v3 M12 15h4 M19 15h2"/>',
+ walk:'<circle cx="13.8" cy="4.3" r="1.8"/><path d="m6 12 3-1 2-3c1-1 3-.8 3.6.6L16 12l3 1 M12 9l-2 6 3.5 2.4L15 22 M10 15l-2 4-3 2"/>',
+ view:'<path d="M3.5 6h17v13h-17z M4 17l5.5-5.6 3.1 3.2 2.6-2.5 5.3 5.3"/><circle cx="15.8" cy="9.6" r="1"/>',
+ sun:'<circle cx="12" cy="12" r="3.8"/><path d="M12 2v2 M12 20v2 M2 12h2 M20 12h2 M4.9 4.9l1.4 1.4 M17.7 17.7l1.4 1.4 M4.9 19.1l1.4-1.4 M17.7 6.3l1.4-1.4"/>',
+ moon:'<path d="M20.6 14.3A8.8 8.8 0 0 1 9.8 3a8.9 8.9 0 1 0 10.8 11.3Z"/>',
+ full:'<path d="M9 4H4v5 M15 4h5v5 M4 15v5h5 M20 15v5h-5"/>',exitfull:'<path d="M4 9h5V4 M15 4v5h5 M4 15h5v5 M20 15h-5v5"/>',
+ help:'<circle cx="12" cy="12" r="9"/><path d="M9.7 9.4a2.4 2.4 0 1 1 3.5 2.2c-.9.5-1.3.9-1.3 2.1 M12 16.9h.01"/>',
+ compass:'<circle cx="12" cy="12" r="9"/><path d="m15.8 8.2-2 5.6-5.6 2 2-5.6 5.6-2Z"/>',
+ layers:'<path d="m3 8 9-5 9 5-9 5-9-5Z M3 12l9 5 9-5 M3 16l9 5 9-5"/>',
+ ruler:'<path d="m3 15.5 12.5-12.4 5.4 5.4L8.5 20.9 3 15.5Z M8 11l2 2 M11 8l2 2 M14 5l2 2"/>',
+ leaf:'<path d="M20 4C10 3 3 7 4.8 14.9c1.2 5.3 10.7 7.7 13.9-.8C20.1 10 19 7 20 4Z M4 21c2-6 6.2-10 11-12"/>',
+ roof:'<path d="m2.5 11 9.5-7 9.5 7 M5 10v9h14v-9 M9 15l3-3 3 3 M12 12v7"/>',
+ reset:'<path d="M3.5 10a8.5 8.5 0 1 1 1 6 M3.5 4.8V10h5.1"/>',
+ pin:'<path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.25"/>',
+ arrow:'<path d="M5 12h14 M13 6l6 6-6 6"/>', chevron:'<path d="m6 9 6 6 6-6"/>',right:'<path d="m9 5 7 7-7 7"/>',close:'<path d="m6 6 12 12 M18 6 6 18"/>',
+ eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="2.7"/>',
+ foot:'<path d="M5 10c-2-3-.4-7 2-7s3.5 2.6 2 6.5L8 12l-3-2Z M5 14l2.8 1-.7 3-2.9-.9z M15 11c-1-3 .4-6.4 2.6-6 2.4.3 3.3 3 1.7 6.3l-1.2 2.3-3.1-1Z M15 16l3 1-1 3-2.7-.9z"/>',
+ target:'<path d="M5.2 7.5A7.9 7.9 0 0 1 19 9 M19 5.5V9h-3.5 M18.8 16.5A7.9 7.9 0 0 1 5 15 M5 18.5V15h3.5"/><circle cx="12" cy="12" r="2"/>',
+ rooms:'<path d="M3 20V4h8v16 M11 8h9v12 M1.5 20h21 M7 12h.2 M15 12h2 M15 16h2"/>',
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6 M12 7h.01"/>',
+ folder:'<path d="M3 6h7l2 2h9v11H3z"/>',
+ plus:'<path d="M5 12h14 M12 5v14"/>',minus:'<path d="M5 12h14"/>',
+ mouse:'<rect x="6.5" y="2.5" width="11" height="19" rx="5.5"/><path d="M12 3v6"/>',
+ key:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M5 9h1m2 0h1m2 0h1m2 0h1m2 0h1 M6 12h1m2 0h1m2 0h1m2 0h1 M8 15h8"/>',
+ up:'<path d="m5 15 7-7 7 7"/>',left:'<path d="m15 5-7 7 7 7"/>',
+ palette:'<path d="M4 19h16 M5 15V5h4v10z M10 15l5-9 3 2-5 8 M15 16l5-4 2 3-4 3"/>',
+ list:'<path d="M8 6h12 M8 12h12 M8 18h12 M4 6h.01 M4 12h.01 M4 18h.01"/>'
+};
+export const icon=(name,size=18)=>'<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(paths[name]||'')+'</svg>';
+export function fillIcons(el=document){el.querySelectorAll('[data-icon]').forEach(i=>i.innerHTML=icon(i.dataset.icon,Number(i.dataset.size)||18))}
