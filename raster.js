@@ -46,23 +46,8 @@ export function fallbackRenderer(canvas,view,materials){
    charts[id*5+1+2*j]=scale;charts[id*5+2+2*j]=Math.min(...tex)-lo*scale;
   });
  }
+ Object.assign(materials,materials.prepareCPU());
  const dayData=materials.bakedPixels,nightData=materials.nightPixels;
- // Depth-tested room captures complement the diffuse bake on devices without WebGL.
- const env=document.createElement('canvas');env.width=2048;env.height=1024;
- const envCtx=env.getContext('2d',{willReadFrequently:true});
- envCtx.drawImage(materials.roomLight,0,0,env.width,env.height);
- const photo=envCtx.getImageData(0,0,env.width,env.height).data;
- const centers=[[15.15,1.65,-1.65],[15.35,1.85,-9.85],[11.87,1.85,-2.15],[8.54,1.85,-5.13],[11.7,1.85,-3.8],[9.37,1.85,-7.72],[2.67,1.85,-3.46]];
- const depthLookup=Float32Array.from({length:256},(_,i)=>2**((i-40)/44)-1);
- function captureIndex(x,q){
-  if(x>1.9&&x<5.05&&q>-.1&&q<4.16)return 6;
-  if(x>1.9&&x<9.04&&q>4.04&&q<11.1)return 3;
-  if(x>=9&&x<11.1&&q>7&&q<11.1)return 5;
-  if(x>11&&x<16.1&&q>7&&q<11.1)return 1;
-  if(x>=10.95&&x<16.1&&q>3&&q<7.06)return 4;
-  if(q>-.12&&q<4.15&&x>7.95&&x<12.6)return 2;
-  return 0;
- }
  const ctx=canvas.getContext('2d',{alpha:true}),tex=textures();let W=0,H=0,img,depth,ids,glass,blockShadowKey='';const sm=512,S=new Float32Array(sm*sm);
  const light=view([-11,31,14],[9,0,-5]),ss=sm/38;
  const scaleY=(p,g,r)=>g>.5?.2+(p-.2)*r:p;
@@ -122,35 +107,17 @@ export function fallbackRenderer(canvas,view,materials){
  let ga=.5/(.5+(wx-1.9)**2+(wy-.4)**2+(wz-.66)**2)+.5/(.5+(wx-7.9)**2+(wy-.4)**2+(wz-.7)**2);
  rr+=(.13+.82*home+.96*cl+ga-rr)*night;gg+=(.16+.63*home+.91*cl+ga*.70-gg)*night;bb+=(.24+.38*home+.78*cl+ga*.4-bb)*night;
  }
- if(roof&&type<9&&type!==5&&type!==6){
+ if(id*6<surfaceUV.length&&roof&&type<9&&type!==5&&type!==6){
   const t=id*5,a=charts[t],px=(a===0?wy:wx)*charts[t+1]+charts[t+2],py=(a===2?wy:wz)*charts[t+3]+charts[t+4];
   const ix=Math.max(0,Math.min(lightWidth-2,Math.floor(px))),iy=Math.max(0,Math.min(lightHeight-2,Math.floor(py)));
   const at=4*(iy*lightWidth+ix),row=4*lightWidth,fx=px-ix,fy=py-iy;
   const sample=(data,c)=>((data[at+c]*(1-fx)+data[at+4+c]*fx)*(1-fy)+(data[at+row+c]*(1-fx)+data[at+row+4+c]*fx)*fy)/155;
   const illumination=c=>night<=0?sample(dayData,c):night>=1?sample(nightData,c):sample(dayData,c)*(1-night)+sample(nightData,c)*night;
-  rr=.10*rr+.90*illumination(0);gg=.10*gg+.90*illumination(1);bb=.10*bb+.90*illumination(2);
+  const tone=v=>night<.5?.12+Math.pow(Math.max(.001,v),.43):1.08*Math.pow(Math.max(.001,v),.78);rr=tone(illumination(0));gg=tone(illumination(1));bb=tone(illumination(2));
  }
  let red=mesh[i+6]*255*rr*tn,green=mesh[i+7]*255*gg*tn,blue=mesh[i+8]*255*bb*tn;
  if(type===6){let c=.10+night*.21;red+=20*c;green+=80*c;blue+=89*c}
  if(type>8){red+=(255-red)*night*.9;green+=((type===9?210:250)-green)*night*.9;blue+=((type===9?160:255)-blue)*night*.9}
- if(roof&&type!==5){
-  const id=captureIndex(wx,-wz),center=centers[id],dx=wx-center[0],dy=wy-center[1],dz=wz-center[2];
-  const dist=Math.sqrt(dx*dx+dy*dy+dz*dz),facing=-(dx*nx+dy*ny+dz*nz)/Math.max(.001,dist);
-  if(facing>.025){
-   const xx=Math.min(511,Math.max(0,(.5+Math.atan2(dx,-dz)/(2*Math.PI))*512-.5));
-   const yy=Math.min(255,Math.max(0,(.5-Math.asin(Math.max(-1,Math.min(1,dy/dist)))/Math.PI)*256-.5));
-   const px=Math.min(510,Math.floor(xx)),py=Math.min(254,Math.floor(yy)),fx=xx-px,fy=yy-py;
-   const at=((Math.floor(id/4)*256+py)*env.width+(id%4)*512+px)*4,row=env.width*4,phase=row*512;
-   const predicted=depthLookup[photo[at+(fx>.5?4:0)+(fy>.5?row:0)+3]];
-   const confidence=Math.min(1,Math.max(0,(3.4-Math.abs(predicted-dist)/(.025+.019*dist))/2.4))*Math.min(1,(facing-.025)/.175);
-   if(confidence>0){
-    const color=(offset,c)=>{const i=at+offset+c;return (photo[i]*(1-fx)+photo[i+4]*fx)*(1-fy)+(photo[i+row]*(1-fx)+photo[i+row+4]*fx)*fy};
-    const channel=c=>night<=0?color(0,c):night>=1?color(phase,c):color(0,c)*(1-night)+color(phase,c)*night;
-    const weight=confidence*(type===6?.56:.89),detail=1+.30*(Math.max(.76,Math.min(1.25,tn))-1);
-    red+=(channel(0)*detail-red)*weight;green+=(channel(1)*detail-green)*weight;blue+=(channel(2)*detail-blue)*weight;
-   }
-  }
- }
  if(glass[j]>depth[j]+.00001){red=red*.86+24;green=green*.86+29;blue=blue*.86+30}
  pix[k]=red;pix[k+1]=green;pix[k+2]=blue;pix[k+3]=255;
  }}

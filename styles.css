@@ -22,3 +22,15 @@ dialog{padding:0;width:min(550px,calc(100vw - 26px));max-height:86dvh;border:1px
 #photo-hd{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
 #hd[aria-pressed=true]{background:#ded6bf;color:#443e2e}
 @media(max-width:700px){.toolbar:is(:has(#hd:not([hidden])),:has(#pano-view:not([hidden]))){flex-wrap:wrap}.toolbar:is(:has(#hd:not([hidden])),:has(#pano-view:not([hidden]))) .tool-right{margin-left:auto}}
+
+/* Walkthrough presentation: a taller eye-level viewport, restrained overlay, touch targets. */
+.stage[data-mode=walk]{height:clamp(420px,46vw,680px)}
+.stage[data-mode=walk] .shade{background:linear-gradient(0deg,#17201b80,transparent 24%,transparent 85%,#17201b20)}
+.quality-label{display:flex;gap:6px;align-items:center;font-size:11px;color:#66695e}.quality-label select{border:1px solid #d9dccf;border-radius:6px;padding:7px;background:#fafaf5;color:#454a3d;font:inherit}
+.cards{grid-template-columns:repeat(4,minmax(0,1fr))}.card-image{aspect-ratio:2.5}
+.stage[data-mode=walk] .caption h2{font-size:27px}.stage[data-mode=walk] .cap-kicker{letter-spacing:1px}
+.pad button{min-width:42px;min-height:42px;touch-action:none}
+@media(max-width:760px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.quality-label>span{display:none}.stage[data-mode=walk]{height:440px}.stage[data-mode=walk] .caption{max-width:62%}.stage[data-mode=walk] .caption h2{font-size:20px}.stage[data-mode=walk] .cap-kicker{font-size:8px;max-width:180px}.watermark{font-size:9px!important}.tool-right{flex-wrap:wrap}}
+@media(max-width:440px){.stage[data-mode=walk]{height:450px}.stage[data-mode=walk] .stage-bottom{bottom:116px}.stage[data-mode=walk] .caption{max-width:100%}.stage[data-mode=walk] .cap-kicker{max-width:280px}}
+
+.wordmark>span{font-size:clamp(17px,2vw,26px)}.stage[data-mode="visual"]{height:auto;aspect-ratio:1706/922;max-height:none}.stage[data-mode="visual"] .photo{background-position:center;background-size:cover}
