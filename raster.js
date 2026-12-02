@@ -1,5 +1,4 @@
 // Depth-buffer rendering for browsers without WebGL. Surfaces are shaded after visibility is resolved.
-import {surfaceUV} from './baked-uv.js';
 import {vertices as mesh} from './model.js';
 const STRIDE=11,STEP=33,COUNT=mesh.length/STEP;
 const size=128,mask=127;
@@ -33,21 +32,6 @@ function triangle(ax,ay,az,bx,by,bz,cx,cy,cz,W,H,buffer,ids,id){
 }
 const sun=[-.487,.736,.471];
 export function fallbackRenderer(canvas,view,materials){
- // Each chart is planar. Interpolate its texture coordinates in world space after depth testing.
- const charts=new Float32Array(COUNT*5), lightWidth=materials.surfaceLight.width, lightHeight=materials.surfaceLight.height;
- for(let id=0;id<COUNT;id++){
-  const start=id*STEP,n=[0,1,2].map(a=>Math.abs(mesh[start+3+a])),axis=n.indexOf(Math.max(...n));
-  charts[id*5]=axis;
-  [0,1,2].filter(a=>a!==axis).forEach((component,j)=>{
-   const world=[0,1,2].map(v=>mesh[start+v*STRIDE+component]);
-   const tex=[0,1,2].map(v=>surfaceUV[id*6+v*2+j]*(j?lightHeight:lightWidth)/65535-.5);
-   const lo=Math.min(...world),span=Math.max(...world)-lo;
-   const scale=span>1e-7?(Math.max(...tex)-Math.min(...tex))/span:0;
-   charts[id*5+1+2*j]=scale;charts[id*5+2+2*j]=Math.min(...tex)-lo*scale;
-  });
- }
- Object.assign(materials,materials.prepareCPU());
- const dayData=materials.bakedPixels,nightData=materials.nightPixels;
  const ctx=canvas.getContext('2d',{alpha:true}),tex=textures();let W=0,H=0,img,depth,ids,glass,blockShadowKey='';const sm=512,S=new Float32Array(sm*sm);
  const light=view([-11,31,14],[9,0,-5]),ss=sm/38;
  const scaleY=(p,g,r)=>g>.5?.2+(p-.2)*r:p;
@@ -106,14 +90,6 @@ export function fallbackRenderer(canvas,view,materials){
  let c1=(wx-12.4)**2+(wy-2.7)**2+(wz+9.4)**2,c2=(wx-15.2)**2+(wy-2.7)**2+(wz+9.3)**2,cl=1.8/(1.8+c1)+1.7/(1.7+c2);
  let ga=.5/(.5+(wx-1.9)**2+(wy-.4)**2+(wz-.66)**2)+.5/(.5+(wx-7.9)**2+(wy-.4)**2+(wz-.7)**2);
  rr+=(.13+.82*home+.96*cl+ga-rr)*night;gg+=(.16+.63*home+.91*cl+ga*.70-gg)*night;bb+=(.24+.38*home+.78*cl+ga*.4-bb)*night;
- }
- if(id*6<surfaceUV.length&&roof&&type<9&&type!==5&&type!==6){
-  const t=id*5,a=charts[t],px=(a===0?wy:wx)*charts[t+1]+charts[t+2],py=(a===2?wy:wz)*charts[t+3]+charts[t+4];
-  const ix=Math.max(0,Math.min(lightWidth-2,Math.floor(px))),iy=Math.max(0,Math.min(lightHeight-2,Math.floor(py)));
-  const at=4*(iy*lightWidth+ix),row=4*lightWidth,fx=px-ix,fy=py-iy;
-  const sample=(data,c)=>((data[at+c]*(1-fx)+data[at+4+c]*fx)*(1-fy)+(data[at+row+c]*(1-fx)+data[at+row+4+c]*fx)*fy)/155;
-  const illumination=c=>night<=0?sample(dayData,c):night>=1?sample(nightData,c):sample(dayData,c)*(1-night)+sample(nightData,c)*night;
-  const tone=v=>night<.5?.12+Math.pow(Math.max(.001,v),.43):1.08*Math.pow(Math.max(.001,v),.78);rr=tone(illumination(0));gg=tone(illumination(1));bb=tone(illumination(2));
  }
  let red=mesh[i+6]*255*rr*tn,green=mesh[i+7]*255*gg*tn,blue=mesh[i+8]*255*bb*tn;
  if(type===6){let c=.10+night*.21;red+=20*c;green+=80*c;blue+=89*c}

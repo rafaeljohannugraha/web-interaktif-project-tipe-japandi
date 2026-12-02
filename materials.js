@@ -1,6 +1,6 @@
 // Each photographic sample is normalized to its mean so the material palette stays consistent.
 export async function loadMaterials(){
- const [atlas,relief,irradiance,environment,surfaceLight,surfaceNight]=await Promise.all(['materials.webp','relief.webp','irradiance.png','environment.webp','surface-light.png','surface-night.png'].map(async name=>{
+ const [atlas,relief,irradiance,environment]=await Promise.all(['materials.webp','relief.webp','irradiance.png','environment.webp'].map(async name=>{
   const image=new Image();image.src='assets/'+name;await image.decode();return image;
  }));
  const canvas=document.createElement('canvas');canvas.width=canvas.height=256;
@@ -13,15 +13,6 @@ export async function loadMaterials(){
  let chain=[gray];for(let n=128;n>=1;n>>=1){let next=new Float32Array(n*n),prev=chain.at(-1),p=n*2;for(let y=0;y<n;y++)for(let x=0;x<n;x++){let j=2*y*p+2*x;next[y*n+x]=(prev[j]+prev[j+1]+prev[j+p]+prev[j+p+1])*.25}chain.push(next)}
  maps.push(chain);
  }
- let prepared=null;
- const prepareCPU=()=>{
-  if(prepared)return prepared;
-  canvas.width=irradiance.width;canvas.height=irradiance.height;ctx.drawImage(irradiance,0,0);
-  const probes=ctx.getImageData(0,0,canvas.width,canvas.height).data;
-  canvas.width=surfaceLight.width;canvas.height=surfaceLight.height;ctx.drawImage(surfaceLight,0,0);
-  const bakedPixels=ctx.getImageData(0,0,canvas.width,canvas.height).data;
-  ctx.drawImage(surfaceNight,0,0);const nightPixels=ctx.getImageData(0,0,canvas.width,canvas.height).data;
-  prepared={probes,bakedPixels,nightPixels};return prepared;
- };
- return {atlas,maps,relief,irradiance,environment,surfaceLight,surfaceNight,prepareCPU};
+ canvas.width=irradiance.width;canvas.height=irradiance.height;ctx.drawImage(irradiance,0,0);
+ return {atlas,maps,relief,irradiance,environment,probes:ctx.getImageData(0,0,canvas.width,canvas.height).data};
 }
